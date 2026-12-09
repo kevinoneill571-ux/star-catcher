@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 3 · Drawing & Functions</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <h1>Lesson 3 · <span>Drawing &amp; Functions</span></h1>
+    <p class="subtitle">You write code in <b>VS Code</b> (<code>lessons/03-drawing-and-functions/script.js</code>). You see the results <b>here in Chrome</b>.</p>
+
+    <div id="banner" class="banner">Checking…</div>
+
+    <div class="layout">
+      <!-- This is the canvas your code paints on. id="game" is how script.js finds it. -->
+      <canvas id="game" width="480" height="640"></canvas>
+      <section class="panel">
+        <h2>Your tasks</h2>
+        <ul id="checklist"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/checker.js"></script>
+  <script src="script.js"></script>
+  <script>
+    // --- Testing helpers (you'll learn how these work later) ---
+    // Each test saves your picture, test-draws, checks pixels, then puts your picture back.
+    function isPainted(x, y) {
+      const p = ctx.getImageData(x, y, 1, 1).data;
+      return !(p[0] === 11 && p[1] === 16 && p[2] === 38); // not the sky colour
+    }
+    function testDrawing(drawFn) {
+      const saved = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0b1026";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      try { return drawFn(); } finally { ctx.putImageData(saved, 0, 0); }
+    }
+    function countGoldPixels() {
+      const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i] === 255 && d[i + 1] === 215 && d[i + 2] === 0) n++;
+      }
+      return n;
+    }
+
+    runChecks([
+      {
+        task: "Task 1 · Draw at least 4 stars",
+        how: "Type the 3 <code>drawStar(...)</code> lines shown in Task 1.",
+        hint: "Copy the line <code>drawStar(100, 80);</code> three times and change the numbers, e.g. <code>drawStar(300, 150);</code>",
+        pass: () => countGoldPixels() > 600, // one star is ~200 gold pixels
+      },
+      {
+        task: "Task 2 · Write drawShip(x, y) and draw the ship",
+        how: "Type the 6 lines shown in Task 2: the <code>drawShip</code> recipe, then <code>drawShip(215, 590);</code>",
+        hint: "<pre><code>function drawShip(x, y) {\n  ctx.fillStyle = \"deepskyblue\";\n  ctx.fillRect(x, y, 50, 20);\n}</code></pre>Then call it: <code>drawShip(215, 590);</code>",
+        pass: () => typeof drawShip === "function" &&
+          testDrawing(() => { drawShip(10, 10); return isPainted(30, 20) && !isPainted(70, 20) && !isPainted(30, 40); }) &&
+          isPainted(240, 600),
+      },
+      {
+        task: "Task 3 · Write drawRock(x, y, size) and draw two rocks",
+        how: "Type the 9 lines shown in Task 3: the <code>drawRock</code> recipe, then two <code>drawRock(...)</code> lines.",
+        hint: "Same as drawStar, but colour <code>\"gray\"</code> and use <code>size</code> instead of <code>8</code> in <code>ctx.arc(...)</code>. Make sure the function has three parameters.",
+        pass: () => typeof drawRock === "function" &&
+          testDrawing(() => { drawRock(100, 100, 30); return isPainted(100, 100) && isPainted(125, 100); }) &&
+          testDrawing(() => { drawRock(100, 100, 5); return isPainted(100, 100) && !isPainted(125, 100); }),
+      },
+      {
+        task: "Task 4 · Write centerX(width) that returns a value",
+        how: "Type the 3 lines shown in Task 4, then change the ship line to <code>drawShip(centerX(50), 590);</code>",
+        hint: "<pre><code>function centerX(width) {\n  return (canvas.width - width) / 2;\n}</code></pre>Without <code>return</code>, the function gives back <code>undefined</code>.",
+        pass: () => typeof centerX === "function" && centerX(50) === 215 && centerX(100) === 190,
+      },
+    ]);
+  </script>
+</body>
+</html>
