@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 1 · Hello, Computer</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <h1>Lesson 1 · <span>Hello, Computer</span></h1>
+    <p class="subtitle">You write code in <b>VS Code</b>. You see the results <b>here in Chrome</b>.</p>
+
+    <div id="banner" class="banner">Checking…</div>
+
+    <div class="layout">
+      <section class="panel">
+        <h2>Your tasks</h2>
+        <ul id="checklist"></ul>
+      </section>
+      <section class="panel">
+        <h2>How to do each task</h2>
+        <ol class="steps">
+          <li>In <b>VS Code</b>, open <code>lessons/01-hello-computer/script.js</code>.</li>
+          <li>Scroll to the task (e.g. <code>✏️ TASK 1</code>).</li>
+          <li>Type the code it shows you on the empty line between <code>👇 TYPE BELOW</code> and <code>👆 TYPE ABOVE</code>.</li>
+          <li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd></li>
+          <li>Come back to <b>this page</b> and refresh: <kbd>Cmd</kbd>+<kbd>R</kbd></li>
+          <li>The task gets a ✅. Move on to the next one.</li>
+        </ol>
+        <h2 style="margin-top:20px">Where's my output?</h2>
+        <p>Nothing is drawn on this page yet. Your messages appear in Chrome's <b>Console</b>.
+          Open it with <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>J</kbd>, or <b>View → Developer → JavaScript Console</b>.</p>
+        <p class="tip">Saved, but the page didn't change? Do a hard refresh: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>.</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- The ORDER of these scripts matters: the computer runs them top to bottom. -->
+  <script src="../../shared/checker.js"></script>
+  <script src="script.js"></script>
+  <script>
+    runChecks([
+      {
+        task: "Task 1 · Say hello to yourself",
+        how: "Type <code>console.log(\"Hi, I'm Sam!\");</code> with your name instead of Sam.",
+        hint: "Check you have all four parts: <code>console.log</code> · round brackets <code>( )</code> · quote marks <code>\" \"</code> around the words · <code>;</code> at the end. And make sure you saved!",
+        pass: () => someLog(v => typeof v === "string" && v !== "Hello from my very first program!" && v !== "I fixed my first bug!" && v !== "105"),
+      },
+      {
+        task: "Task 2 · Let the computer do maths",
+        how: "Type <code>console.log(365 * 24);</code>",
+        hint: "No quote marks around the numbers! <code>\"365 * 24\"</code> would just print the text, not the answer.",
+        pass: () => someLog(v => v === 8760),
+      },
+      {
+        task: "Task 3 · Text vs numbers",
+        how: "Type <code>console.log(\"10\" + \"5\");</code> and <code>console.log(10 + 5);</code> on separate lines.",
+        hint: "The first line has quote marks around each number. The second line has none.",
+        pass: () => someLog(v => v === "105") && someLog(v => v === 15),
+      },
+      {
+        task: "Task 4 · Fix your first bug",
+        how: "Delete the <code>//</code> at the start of the broken line, then find and fix the mistake.",
+        hint: "Look at <code>\"I fixed my first bug!</code> — there's a quote mark at the start of the text, but not at the end. Add a <code>\"</code> right before the <code>)</code>.",
+        pass: () => someLog(v => v === "I fixed my first bug!"),
+      },
+    ]);
+  </script>
+</body>
+</html>

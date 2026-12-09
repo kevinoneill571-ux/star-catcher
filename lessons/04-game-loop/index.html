@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 4 · The Game Loop</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <h1>Lesson 4 · <span>The Game Loop</span></h1>
+    <p class="subtitle">You write code in <b>VS Code</b> (<code>lessons/04-game-loop/script.js</code>). You see the results <b>here in Chrome</b>.</p>
+
+    <div id="banner" class="banner">Checking… (this lesson takes a second, because it watches whether things move)</div>
+
+    <div class="layout">
+      <!-- This is the canvas your code paints on. id="game" is how script.js finds it. -->
+      <canvas id="game" width="480" height="640"></canvas>
+      <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 24px;">
+        <section class="panel">
+          <h2>Your tasks</h2>
+          <ul id="checklist"></ul>
+        </section>
+        <section class="panel">
+          <h2>Game memory 🧠 <span class="tip">(live)</span></h2>
+          <p class="tip">What your variables hold right now, updated every frame. Watch <code>starY</code> count up as the star falls.</p>
+          <ul id="memory"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="../../shared/checker.js"></script>
+  <script src="script.js"></script>
+  <script>
+    // --- Live "Game memory" panel ---------------------------------
+    function peek(read) {
+      try { return JSON.stringify(read()); } catch { return "<i>not created yet</i>"; }
+    }
+    function showMemory() {
+      document.getElementById("memory").innerHTML = [
+        ["starY", () => starY],
+        ["starSpeed", () => starSpeed],
+        ["rockY", () => rockY],
+      ].map(([name, read]) => `<li><code>${name}</code> = ${peek(read)}</li>`).join("");
+      requestAnimationFrame(showMemory);
+    }
+    showMemory();
+
+    // --- Testing helpers (you'll learn how these work later) -------
+    function colourAt(x, y) {
+      const p = ctx.getImageData(x, y, 1, 1).data;
+      return [p[0], p[1], p[2]];
+    }
+    const isGold = (c) => c[0] === 255 && c[1] === 215 && c[2] === 0;
+    const isBlue = (c) => c[0] === 0 && c[1] === 191 && c[2] === 255;
+    const isGray = (c) => c[0] === 128 && c[1] === 128 && c[2] === 128;
+    // Read a variable safely (gives undefined if it doesn't exist yet).
+    function read(getter) { try { return getter(); } catch { return undefined; } }
+
+    runChecks([
+      {
+        task: "Task 1 · Create starY and starSpeed",
+        how: "Type <code>let starY = 0;</code> and <code>const starSpeed = 2;</code>",
+        hint: "Two lines, between Task 1's markers. Check the spelling and capital letters: <code>starY</code> has a capital Y, <code>starSpeed</code> has a capital S.",
+        pass: () => typeof starY === "number" && typeof starSpeed === "number" && starSpeed > 0,
+      },
+      {
+        task: "Task 2 · Write draw() and draw one frame",
+        how: "Type the <code>draw</code> function shown in Task 2, then <code>draw();</code>",
+        hint: "Inside the <code>{ }</code> there should be three lines: <code>drawSky();</code>, <code>drawStar(240, starY);</code> and <code>drawShip(centerX(50), 590);</code>. Make sure <code>drawSky()</code> comes first.",
+        pass: () => {
+          if (typeof draw !== "function") return false;
+          const saved = starY;
+          starY = 100;
+          draw();
+          const ok = isGold(colourAt(240, 100)) && isBlue(colourAt(240, 600));
+          starY = saved;
+          return ok;
+        },
+      },
+      {
+        task: "Task 3 · Write update() to move the star",
+        how: "Type the <code>update</code> function shown in Task 3.",
+        hint: "<pre><code>function update() {\n  starY = starY + starSpeed;\n}</code></pre>No <code>let</code> in front of <code>starY</code> inside the function: the variable already exists.",
+        pass: () => {
+          if (typeof update !== "function") return false;
+          const savedStar = starY, savedRock = read(() => rockY);
+          starY = 100;
+          update();
+          const ok = starY === 100 + starSpeed;
+          starY = savedStar;
+          if (savedRock !== undefined) rockY = savedRock;
+          return ok;
+        },
+      },
+      {
+        task: "Task 4 · Start the game loop (the star falls!)",
+        how: "Type the <code>gameLoop</code> function and the <code>requestAnimationFrame(gameLoop);</code> line shown in Task 4.",
+        hint: "Check that <code>gameLoop</code> has <b>no brackets</b> inside <code>requestAnimationFrame( )</code>. And check that <code>gameLoop</code> calls <code>update();</code>, then <code>draw();</code>, then <code>requestAnimationFrame(gameLoop);</code>",
+        pass: async () => {
+          if (typeof gameLoop !== "function") return false;
+          const before = starY;
+          await wait(400);
+          return starY !== before;
+        },
+      },
+      {
+        task: "Task 5 · Wrap the star back to the top",
+        how: "In <code>update</code>, change the starY line to <code>starY = (starY + starSpeed) % canvas.height;</code>",
+        hint: "Make sure you changed the line <i>inside</i> your update function (Task 3), and that the brackets are in the right place: <code>(starY + starSpeed)</code> first, then <code>% canvas.height</code>.",
+        pass: () => {
+          const savedStar = starY, savedRock = read(() => rockY);
+          starY = canvas.height - 1;
+          update();
+          const ok = starY >= 0 && starY < 10;
+          starY = savedStar;
+          if (savedRock !== undefined) rockY = savedRock;
+          return ok;
+        },
+      },
+      {
+        task: "Task 6 · Add a falling rock",
+        how: "Three changes: <code>let rockY = 0;</code> in Task 1, a <code>rockY = ...</code> line in <code>update</code>, and <code>drawRock(120, rockY, 20);</code> in <code>draw</code>.",
+        hint: "Check all three places: (1) <code>let rockY = 0;</code> below <code>starSpeed</code> in Task 1. (2) <code>rockY = (rockY + 4) % canvas.height;</code> inside <code>update</code>. (3) <code>drawRock(120, rockY, 20);</code> inside <code>draw</code>.",
+        pass: () => {
+          if (typeof rockY !== "number") return false;
+          const savedStar = starY, savedRock = rockY;
+          starY = 300; rockY = 100;
+          update();
+          const moved = rockY === 104;
+          draw();
+          const painted = isGray(colourAt(120, 104));
+          starY = savedStar; rockY = savedRock;
+          return moved && painted;
+        },
+      },
+    ]);
+  </script>
+</body>
+</html>
